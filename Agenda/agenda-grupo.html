@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agenda Grupal WhatsApp</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --rojo: #E63946;
+            --verde: #2A9D8F;
+            --blanco: #F1FAEE;
+            --gris-oscuro: #1D3557;
+            --gris-claro: #457B9D;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--blanco) 0%, #e6f3ff 100%);
+            color: var(--gris-oscuro);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(90deg, var(--rojo) 0%, var(--verde) 100%);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .logo {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 2.5rem;
+        }
+        
+        .tabs {
+            display: flex;
+            justify-content: center;
+            background-color: var(--gris-oscuro);
+            flex-wrap: wrap;
+        }
+        
+        .tab-button {
+            padding: 15px 25px;
+            background-color: transparent;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .tab-button:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .tab-button.active {
+            background-color: var(--verde);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 25px;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        h2 {
+            color: var(--rojo);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--verde);
+        }
+        
+        form {
+            margin-bottom: 30px;
+            background: var(--blanco);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--gris-oscuro);
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--verde);
+            outline: none;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        button {
+            background-color: var(--rojo);
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        button:hover {
+            background-color: #c1121f;
+        }
+        
+        .btn-verde {
+            background-color: var(--verde);
+        }
+        
+        .btn-verde:hover {
+            background-color: #1d887b;
+        }
+        
+        .evento, .reunion, .actividad {
+            background-color: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border-left: 5px solid var(--verde);
+            animation: slideIn 0.5s ease;
+        }
+        
+        .evento {
+            border-left-color: var(--rojo);
+        }
+        
+        .actividad {
+            border-left-color: var(--gris-claro);
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .evento h3, .reunion h3, .actividad h3 {
+            margin-bottom: 12px;
+            color: var(--gris-oscuro);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .evento-meta, .reunion-meta, .actividad-meta {
+            font-size: 15px;
+            color: var(--gris-claro);
+            margin-bottom: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .asistentes {
+            margin-top: 15px;
+        }
+        
+        .asistente {
+            display: inline-block;
+            background-color: var(--verde);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            margin-right: 8px;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--gris-claro);
+            display: none;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--gris-claro);
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #ddd;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: var(--gris-claro);
+            font-size: 15px;
+            background-color: var(--blanco);
+            border-top: 1px solid #ddd;
+        }
+        
+        .instructions {
+            background-color: #e6f3ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-left: 5px solid var(--gris-claro);
+        }
+        
+        .instructions h3 {
+            color: var(--gris-oscuro);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .tab-button {
+                padding: 12px 15px;
+                font-size: 14px;
+            }
+            
+            header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .logo {
+                position: relative;
+                top: 0;
+                right: 0;
+                margin-bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Agenda Grupal de WhatsApp</h1>
+            <p>Organiza reuniones, gestiona asistencias y planifica actividades</p>
+            <div class="logo">
+                <i class="fab fa-whatsapp"></i>
+            </div>
+        </header>
+        
+        <div class="instructions">
+            <h3><i class="fas fa-info-circle"></i> Instrucciones de Uso</h3>
+            <ol>
+                <li>Selecciona una pestaña para gestionar asistencias, reuniones o actividades</li>
+                <li>Completa los formularios con la información requerida</li>
+                <li>Haz clic en "Guardar" para agregar la información</li>
+                <li>Ve a la pestaña "Ver Información" para consultar todos los datos</li>
+            </ol>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab-button active" data-tab="asistencia">
+                <i class="fas fa-calendar-check"></i> Asistencia
+            </button>
+            <button class="tab-button" data-tab="reuniones">
+                <i class="fas fa-users"></i> Reuniones
+            </button>
+            <button class="tab-button" data-tab="actividades">
+                <i class="fas fa-tasks"></i> Actividades
+            </button>
+            <button class="tab-button" data-tab="ver">
+                <i class="fas fa-eye"></i> Ver Información
+            </button>
+        </div>
+        
+        <div id="asistencia" class="tab-content active">
+            <h2>Programar Asistencia</h2>
+            <form id="form-asistencia">
+                <div class="form-group">
+                    <label for="evento">Evento:</label>
+                    <input type="text" id="evento" required placeholder="Nombre del evento">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="fecha-evento">Fecha del Evento:</label>
+                        <input type="date" id="fecha-evento" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="hora-evento">Hora del Evento:</label>
+                        <input type="time" id="hora-evento" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="nombre-asistente">Tu Nombre:</label>
+                    <input type="text" id="nombre-asistente" required placeholder="Tu nombre completo">
+                </div>
+                
+                <button type="submit">
+                    <i class="fas fa-check-circle"></i> Confirmar Asistencia
+                </button>
+            </form>
+        </div>
+        
+        <div id="reuniones" class="tab-content">
+            <h2>Programar Reunión</h2>
+            <form id="form-reunion">
+                <div class="form-group">
+                    <label for="titulo-reunion">Título de la Reunión:</label>
+                    <input type="text" id="titulo-reunion" required placeholder="Asunto de la reunión">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="fecha-reunion">Fecha:</label>
+                        <input type="date" id="fecha-reunion" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="hora-reunion">Hora:</label>
+                        <input type="time" id="hora-reunion" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="lugar">Lugar (o enlace virtual):</label>
+                    <input type="text" id="lugar" required placeholder="Dónde se realizará la reunión">
+                </div>
+                
+                <div class="form-group">
+                    <label for="descripcion-reunion">Descripción:</label>
+                    <textarea id="descripcion-reunion" rows="3" placeholder="Detalles de la reunión"></textarea>
+                </div>
+                
+                <button type="submit">
+                    <i class="fas fa-calendar-plus"></i> Programar Reunión
+                </button>
+            </form>
+        </div>
+        
+        <div id="actividades" class="tab-content">
+            <h2>Anotar Actividad</h2>
+            <form id="form-actividad">
+                <div class="form-group">
+                    <label for="titulo-actividad">Título de la Actividad:</label>
+                    <input type="text" id="titulo-actividad" required placeholder="Nombre de la actividad">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="fecha-actividad">Fecha Límite:</label>
+                        <input type="date" id="fecha-actividad">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="hora-actividad">Hora Límite:</label>
+                        <input type="time" id="hora-actividad">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="responsable">Responsable:</label>
+                    <input type="text" id="responsable" placeholder="Persona a cargo">
+                </div>
+                
+                <div class="form-group">
+                    <label for="descripcion-actividad">Descripción:</label>
+                    <textarea id="descripcion-actividad" rows="3" placeholder="Detalles de la actividad"></textarea>
+                </div>
+                
+                <button type="submit">
+                    <i class="fas fa-save"></i> Guardar Actividad
+                </button>
+            </form>
+        </div>
+        
+        <div id="ver" class="tab-content">
+            <h2>Información del Grupo</h2>
+            <button onclick="loadData()" class="btn-verde">
+                <i class="fas fa-sync-alt"></i> Actualizar información
+            </button>
+            
+            <div id="loading" class="loading">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Cargando datos...</p>
+            </div>
+            
+            <div id="lista-eventos">
+                <h3><i class="fas fa-calendar-check"></i> Eventos y Asistencias</h3>
+                <div class="empty-state">
+                    <i class="fas fa-calendar-times"></i>
+                    <p>No hay eventos registrados</p>
+                </div>
+            </div>
+            
+            <div id="lista-reuniones">
+                <h3><i class="fas fa-users"></i> Reuniones Programadas</h3>
+                <div class="empty-state">
+                    <i class="fas fa-users-slash"></i>
+                    <p>No hay reuniones programadas</p>
+                </div>
+            </div>
+            
+            <div id="lista-actividades">
+                <h3><i class="fas fa-tasks"></i> Actividades</h3>
+                <div class="empty-state">
+                    <i class="fas fa-tasks"></i>
+                    <p>No hay actividades registradas</p>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Agenda Grupal de WhatsApp - Todos pueden ver y editar la información</p>
+        </footer>
+    </div>
+
+    <script>
+        // Datos iniciales vacíos
+        let eventos = [];
+        let reuniones = [];
+        let actividades = [];
+        
+        // Elementos DOM
+        const tabButtons = document.querySelectorAll('.tab-button');
+        const tabContents = document.querySelectorAll('.tab-content');
+        
+        // Funcionalidad de pestañas
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const tab = button.getAttribute('data-tab');
+                
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+                tabContents.forEach(content => content.classList.remove('active'));
+                
+                button.classList.add('active');
+                document.getElementById(tab).classList.add('active');
+                
+                // Si es la pestaña de "Ver Información", actualizar la vista
+                if (tab === 'ver') {
+                    loadData();
+                }
+            });
+        });
+        
+        // Cargar datos
+        function loadData() {
+            document.getElementById('loading').style.display = 'block';
+            
+            // Simular carga de datos
+            setTimeout(() => {
+                displayData(eventos, reuniones, actividades);
+                document.getElementById('loading').style.display = 'none';
+            }, 500);
+        }
+        
+        // Mostrar datos en la interfaz
+        function displayData(eventos, reuniones, actividades) {
+            const listaEventos = document.getElementById('lista-eventos');
+            const listaReuniones = document.getElementById('lista-reuniones');
+            const listaActividades = document.getElementById('lista-actividades');
+            
+            // Limpiar listas
+            listaEventos.innerHTML = '<h3><i class="fas fa-calendar-check"></i> Eventos y Asistencias</h3>';
+            listaReuniones.innerHTML = '<h3><i class="fas fa-users"></i> Reuniones Programadas</h3>';
+            listaActividades.innerHTML = '<h3><i class="fas fa-tasks"></i> Actividades</h3>';
+            
+            // Mostrar eventos
+            if (eventos.length === 0) {
+                listaEventos.innerHTML += `
+                    <div class="empty-state">
+                        <i class="fas fa-calendar-times"></i>
+                        <p>No hay eventos registrados</p>
+                    </div>`;
+            } else {
+                eventos.forEach(evento => {
+                    const eventoElement = document.createElement('div');
+                    eventoElement.className = 'evento';
+                    
+                    const fechaFormateada = new Date(evento.fecha).toLocaleDateString('es-ES');
+                    
+                    eventoElement.innerHTML = `
+                        <h3><i class="fas fa-calendar-day"></i> ${evento.nombre}</h3>
+                        <div class="evento-meta">
+                            <span class="meta-item"><i class="fas fa-calendar"></i> ${fechaFormateada}</span>
+                            <span class="meta-item"><i class="fas fa-clock"></i> ${evento.hora}</span>
+                        </div>
+                        <div class="asistentes">
+                            <strong>Asistentes:</strong>
+                            ${evento.asistentes.map(asistente => 
+                                `<span class="asistente">${asistente}</span>`
+                            ).join('')}
+                        </div>
+                    `;
+                    
+                    listaEventos.appendChild(eventoElement);
+                });
+            }
+            
+            // Mostrar reuniones
+            if (reuniones.length === 0) {
+                listaReuniones.innerHTML += `
+                    <div class="empty-state">
+                        <i class="fas fa-users-slash"></i>
+                        <p>No hay reuniones programadas</p>
+                    </div>`;
+            } else {
+                reuniones.forEach(reunion => {
+                    const reunionElement = document.createElement('div');
+                    reunionElement.className = 'reunion';
+                    
+                    const fechaFormateada = new Date(reunion.fecha).toLocaleDateString('es-ES');
+                    
+                    reunionElement.innerHTML = `
+                        <h3><i class="fas fa-users"></i> ${reunion.titulo}</h3>
+                        <div class="reunion-meta">
+                            <span class="meta-item"><i class="fas fa-calendar"></i> ${fechaFormateada}</span>
+                            <span class="meta-item"><i class="fas fa-clock"></i> ${reunion.hora}</span>
+                            <span class="meta-item"><i class="fas fa-map-marker-alt"></i> ${reunion.lugar}</span>
+                        </div>
+                        <p>${reunion.descripcion}</p>
+                    `;
+                    
+                    listaReuniones.appendChild(reunionElement);
+                });
+            }
+            
+            // Mostrar actividades
+            if (actividades.length === 0) {
+                listaActividades.innerHTML += `
+                    <div class="empty-state">
+                        <i class="fas fa-tasks"></i>
+                        <p>No hay actividades registradas</p>
+                    </div>`;
+            } else {
+                actividades.forEach(actividad => {
+                    const actividadElement = document.createElement('div');
+                    actividadElement.className = 'actividad';
+                    
+                    const fechaFormateada = actividad.fecha ? 
+                        new Date(actividad.fecha).toLocaleDateString('es-ES') : 'Sin fecha límite';
+                    
+                    actividadElement.innerHTML = `
+                        <h3><i class="fas fa-tasks"></i> ${actividad.titulo}</h3>
+                        <div class="actividad-meta">
+                            <span class="meta-item"><i class="fas fa-calendar"></i> ${fechaFormateada}</span>
+                            ${actividad.hora ? `<span class="meta-item"><i class="fas fa-clock"></i> ${actividad.hora}</span>` : ''}
+                            ${actividad.responsable ? `<span class="meta-item"><i class="fas fa-user"></i> ${actividad.responsable}</span>` : ''}
+                        </div>
+                        <p>${actividad.descripcion}</p>
+                    `;
+                    
+                    listaActividades.appendChild(actividadElement);
+                });
+            }
+        }
+        
+        // Manejo del formulario de asistencia
+        document.getElementById('form-asistencia').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const evento = document.getElementById('evento').value;
+            const fecha = document.getElementById('fecha-evento').value;
+            const hora = document.getElementById('hora-evento').value;
+            const asistente = document.getElementById('nombre-asistente').value;
+            
+            // Verificar si el evento ya existe
+            let eventoExistente = eventos.find(e => e.nombre === evento && e.fecha === fecha);
+            
+            if (eventoExistente) {
+                // Si el evento existe, agregar el asistente (si no está ya)
+                if (!eventoExistente.asistentes.includes(asistente)) {
+                    eventoExistente.asistentes.push(asistente);
+                }
+            } else {
+                // Si no existe, crear nuevo evento
+                eventos.push({
+                    nombre: evento,
+                    fecha: fecha,
+                    hora: hora,
+                    asistentes: [asistente]
+                });
+            }
+            
+            // Limpiar formulario
+            this.reset();
+            
+            alert('Asistencia registrada correctamente!');
+        });
+        
+        // Manejo del formulario de reuniones
+        document.getElementById('form-reunion').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const titulo = document.getElementById('titulo-reunion').value;
+            const fecha = document.getElementById('fecha-reunion').value;
+            const hora = document.getElementById('hora-reunion').value;
+            const lugar = document.getElementById('lugar').value;
+            const descripcion = document.getElementById('descripcion-reunion').value;
+            
+            reuniones.push({
+                titulo: titulo,
+                fecha: fecha,
+                hora: hora,
+                lugar: lugar,
+                descripcion: descripcion
+            });
+            
+            // Limpiar formulario
+            this.reset();
+            
+            alert('Reunión programada correctamente!');
+        });
+        
+        // Manejo del formulario de actividades
+        document.getElementById('form-actividad').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const titulo = document.getElementById('titulo-actividad').value;
+            const fecha = document.getElementById('fecha-actividad').value;
+            const hora = document.getElementById('hora-actividad').value;
+            const responsable = document.getElementById('responsable').value;
+            const descripcion = document.getElementById('descripcion-actividad').value;
+            
+            actividades.push({
+                titulo: titulo,
+                fecha: fecha,
+                hora: hora,
+                responsable: responsable,
+                descripcion: descripcion
+            });
+            
+            // Limpiar formulario
+            this.reset();
+            
+            alert('Actividad guardada correctamente!');
+        });
+        
+        // Cargar datos al abrir la página si estamos en la pestaña de información
+        if (document.getElementById('ver').classList.contains('active')) {
+            loadData();
+        }
+    </script>
+</body>
+</html>
