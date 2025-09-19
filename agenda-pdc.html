@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agenda PDC Compartida - Grupo de WhatsApp</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --color-rojo: #CE1126;
+            --color-blanco: #FFFFFF;
+            --color-verde: #006847;
+            --color-gris: #F5F5F5;
+            --color-texto: #333333;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--color-blanco) 0%, var(--color-gris) 100%);
+            color: var(--color-texto);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--color-blanco);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        header {
+            background: linear-gradient(to right, var(--color-verde) 0%, var(--color-blanco) 33%, var(--color-blanco) 66%, var(--color-rojo) 100%);
+            color: var(--color-texto);
+            padding: 25px 20px;
+            text-align: center;
+            position: relative;
+            border-bottom: 2px solid var(--color-gris);
+        }
+        
+        .logo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .logo-circle {
+            width: 80px;
+            height: 80px;
+            background: var(--color-blanco);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 3px solid var(--color-verde);
+            box-shadow: 0 0 0 3px var(--color-rojo);
+        }
+        
+        .logo-circle i {
+            font-size: 40px;
+            color: var(--color-verde);
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            color: var(--color-verde);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .subtitle {
+            font-size: 16px;
+            color: var(--color-rojo);
+            font-weight: 500;
+        }
+        
+        .connection-status {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 5px 10px;
+            border-radius: 15px;
+        }
+        
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .connected {
+            background: #4CAF50;
+        }
+        
+        .disconnected {
+            background: #F44336;
+        }
+        
+        .tabs {
+            display: flex;
+            background: var(--color-gris);
+            border-bottom: 2px solid #ddd;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: var(--color-gris);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab:hover {
+            background: #e8e8e8;
+        }
+        
+        .tab.active {
+            background: var(--color-blanco);
+            border-bottom: 3px solid var(--color-verde);
+            color: var(--color-verde);
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 25px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-container {
+            background: var(--color-blanco);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--color-verde);
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--color-verde);
+            outline: none;
+        }
+        
+        button {
+            background: var(--color-verde);
+            color: var(--color-blanco);
+            border: none;
+            padding: 16px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 18px;
+            font-weight: 600;
+            transition: background 0.3s;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            background: #005238;
+        }
+        
+        .events-container {
+            background: var(--color-blanco);
+        }
+        
+        .event {
+            background: var(--color-gris);
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            border-left: 5px solid var(--color-verde);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s;
+        }
+        
+        .event:hover {
+            transform: translateY(-3px);
+        }
+        
+        .event h3 {
+            margin-bottom: 10px;
+            color: var(--color-verde);
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .event-type {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-blanco);
+            margin-bottom: 12px;
+        }
+        
+        .asistencia { background: var(--color-verde); }
+        .reunion { background: var(--color-rojo); }
+        .actividad { background: #E67E22; }
+        
+        .event p {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .event i {
+            margin-right: 10px;
+            color: var(--color-verde);
+        }
+        
+        .event-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 15px;
+        }
+        
+        .event-actions button {
+            width: auto;
+            padding: 8px 15px;
+            margin-left: 10px;
+            font-size: 14px;
+        }
+        
+        .btn-delete {
+            background: var(--color-rojo);
+        }
+        
+        .btn-delete:hover {
+            background: #a50d1e;
+        }
+        
+        .empty-events {
+            text-align: center;
+            padding: 40px;
+            color: #777;
+        }
+        
+        .empty-events i {
+            font-size: 50px;
+            margin-bottom: 15px;
+            color: #ccc;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: var(--color-gris);
+            color: #666;
+            font-size: 14px;
+            border-top: 1px solid #ddd;
+        }
+        
+        .admin-section {
+            background: #FFF3CD;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #FFC107;
+        }
+        
+        .config-section {
+            background: #E8F5E9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .config-code {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 5px;
+            overflow: auto;
+            font-family: monospace;
+            margin: 15px 0;
+        }
+        
+        @media (max-width: 600px) {
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .event h3 {
+                flex-direction: column;
+            }
+            
+            .event-date {
+                margin-top: 5px;
+                font-size: 14px;
+            }
+            
+            .connection-status {
+                position: relative;
+                top: 0;
+                right: 0;
+                justify-content: center;
+                margin-top: 10px;
+            }
+        }
+    </style>
+    <!-- Firebase App (core Firebase SDK) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <!-- Firebase Firestore -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-circle">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+            </div>
+            <h1>Agenda PDC Compartida</h1>
+            <p class="subtitle">Base de datos en línea para acceso universal</p>
+            <div class="connection-status">
+                <div class="status-indicator disconnected" id="connection-status"></div>
+                <span id="status-text">Desconectado</span>
+            </div>
+        </header>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="form">Agregar Evento</div>
+            <div class="tab" data-tab="events">Ver Eventos</div>
+            <div class="tab" data-tab="instructions">Instrucciones</div>
+        </div>
+        
+        <div class="tab-content active" id="form-tab">
+            <div class="form-container">
+                <form id="event-form">
+                    <div class="form-group">
+                        <label for="event-type">Tipo de evento:</label>
+                        <select id="event-type" required>
+                            <option value="">Selecciona un tipo</option>
+                            <option value="asistencia">Asistencia/Compromiso</option>
+                            <option value="reunion">Reunión</option>
+                            <option value="actividad">Actividad</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="event-title">Título del evento:</label>
+                        <input type="text" id="event-title" placeholder="Ej: Reunión de planificación mensual" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="event-date">Fecha:</label>
+                        <input type="date" id="event-date" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="event-time">Hora:</label>
+                        <input type="time" id="event-time" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="event-location">Lugar o enlace:</label>
+                        <input type="text" id="event-location" placeholder="Ej: Sede central PDC o enlace Zoom">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="event-description">Descripción:</label>
+                        <textarea id="event-description" rows="3" placeholder="Detalles del evento, puntos a tratar, etc."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="event-person">Responsable o persona que agenda:</label>
+                        <input type="text" id="event-person" placeholder="Tu nombre" required>
+                    </div>
+                    
+                    <button type="submit"><i class="fas fa-calendar-plus"></i> Agendar Evento</button>
+                </form>
+                
+                <div class="config-section">
+                    <h3><i class="fas fa-database"></i> Configuración de Firebase</h3>
+                    <p>¡Configuración de Firebase incorporada correctamente! Tu agenda ya está conectada a la base de datos en línea.</p>
+                    <div class="config-code">
+// Configuración de Firebase
+const firebaseConfig = {
+  apiKey: "AIzaSyC7dxvpFycUmLSUK55YN4c3pKu3Y_NAAX0",
+  authDomain: "agenda-pdc-7534a.firebaseapp.com",
+  projectId: "agenda-pdc-7534a",
+  storageBucket: "agenda-pdc-7534a.firebasestorage.app",
+  messagingSenderId: "239849702843",
+  appId: "1:239849702843:web:b265cb94467177e9ccf09e"
+};
+                    </div>
+                    <p>Estado: <span id="config-status" style="color: green; font-weight: bold;">Configuración correctamente incorporada</span></p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="events-tab">
+            <div class="events-container">
+                <h2 style="padding: 20px 20px 0;">Eventos Compartidos</h2>
+                <div id="events-list">
+                    <!-- Los eventos se cargarán aquí dinámicamente -->
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="instructions-tab">
+            <div style="padding: 25px;">
+                <h2 style="color: var(--color-verde); margin-bottom: 20px;">Instrucciones de Uso</h2>
+                
+                <div style="background: var(--color-gris); padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                    <h3 style="color: var(--color-rojo); margin-bottom: 15px;"><i class="fas fa-info-circle"></i> Cómo usar la agenda PDC</h3>
+                    <p>Esta agenda está diseñada para organizar las actividades de tu grupo de WhatsApp del PDC con una base de datos en tiempo real.</p>
+                    
+                    <ol style="margin-left: 20px; margin-top: 15px;">
+                        <li>Selecciona la pestaña <strong>"Agregar Evento"</strong> para programar una nueva actividad</li>
+                        <li>Completa todos los campos requeridos</li>
+                        <li>Haz clic en <strong>"Agendar Evento"</strong> para guardar en la base de datos</li>
+                        <li>Revisa los eventos en la pestaña <strong>"Ver Eventos"</strong></li>
+                        <li>Comparte el enlace de esta página con los miembros de tu grupo</li>
+                    </ol>
+                </div>
+                
+                <div style="background: var(--color-gris); padding: 20px; border-radius: 10px;">
+                    <h3 style="color: var(--color-verde); margin-bottom: 15px;"><i class="fas fa-lightbulb"></i> Características de la versión con Firebase</h3>
+                    <ul style="margin-left: 20px;">
+                        <li><strong>Base de datos en tiempo real:</strong> Todos los miembros ven la misma información actualizada</li>
+                        <li><strong>Sincronización instantánea:</strong> Los cambios se reflejan inmediatamente para todos</li>
+                        <li><strong>Acceso universal:</strong> Cualquier persona con el enlace puede ver y agregar eventos</li>
+                        <li><strong>Almacenamiento persistente:</strong> Los eventos se mantienen incluso si cierras el navegador</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Agenda PDC Compartida - Base de datos en línea © 2023 | Todos los miembros ven la misma información</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Referencias a elementos del DOM
+            const eventForm = document.getElementById('event-form');
+            const eventsList = document.getElementById('events-list');
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            const connectionStatus = document.getElementById('connection-status');
+            const statusText = document.getElementById('status-text');
+            
+            // Configuración de Firebase (CONFIGURACIÓN INCORPORADA)
+            const firebaseConfig = {
+                apiKey: "AIzaSyC7dxvpFycUmLSUK55YN4c3pKu3Y_NAAX0",
+                authDomain: "agenda-pdc-7534a.firebaseapp.com",
+                projectId: "agenda-pdc-7534a",
+                storageBucket: "agenda-pdc-7534a.firebasestorage.app",
+                messagingSenderId: "239849702843",
+                appId: "1:239849702843:web:b265cb94467177e9ccf09e"
+            };
+            
+            // Inicializar Firebase
+            let db = null;
+            try {
+                firebase.initializeApp(firebaseConfig);
+                db = firebase.firestore();
+                updateConnectionStatus(true, "Conectado a la base de datos");
+            } catch (error) {
+                console.error("Error inicializando Firebase: ", error);
+                updateConnectionStatus(false, "Error de conexión. Usando almacenamiento local.");
+                // Fallback a localStorage si Firebase no está configurado
+                initializeLocalStorage();
+            }
+            
+            // Función para actualizar el estado de conexión
+            function updateConnectionStatus(connected, message) {
+                if (connected) {
+                    connectionStatus.className = 'status-indicator connected';
+                    statusText.textContent = message;
+                } else {
+                    connectionStatus.className = 'status-indicator disconnected';
+                    statusText.textContent = message;
+                }
+            }
+            
+            // Función de fallback a localStorage
+            function initializeLocalStorage() {
+                window.useLocalStorage = true;
+                // Cargar eventos al iniciar
+                loadEventsFromLocalStorage();
+                
+                // Manejar envío del formulario
+                eventForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    handleLocalStorageSubmit();
+                });
+            }
+            
+            // Si Firebase está configurado correctamente
+            if (db) {
+                // Cargar eventos al iniciar
+                loadEventsFromFirebase();
+                
+                // Manejar envío del formulario
+                eventForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    handleFirebaseSubmit();
+                });
+            }
+            
+            // Manejar cambio de pestañas
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const target = tab.getAttribute('data-tab');
+                    
+                    // Actualizar pestañas activas
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    
+                    // Mostrar sección correspondiente
+                    tabContents.forEach(content => {
+                        content.classList.remove('active');
+                        if (content.id === `${target}-tab`) {
+                            content.classList.add('active');
+                        }
+                    });
+                    
+                    // Recargar eventos al ver la lista
+                    if (target === 'events') {
+                        if (db) {
+                            loadEventsFromFirebase();
+                        } else {
+                            loadEventsFromLocalStorage();
+                        }
+                    }
+                });
+            });
+            
+            // Función para manejar envío del formulario con Firebase
+            function handleFirebaseSubmit() {
+                // Obtener valores del formulario
+                const eventType = document.getElementById('event-type').value;
+                const eventTitle = document.getElementById('event-title').value;
+                const eventDate = document.getElementById('event-date').value;
+                const eventTime = document.getElementById('event-time').value;
+                const eventLocation = document.getElementById('event-location').value;
+                const eventDescription = document.getElementById('event-description').value;
+                const eventPerson = document.getElementById('event-person').value;
+                
+                // Crear objeto de evento
+                const event = {
+                    type: eventType,
+                    title: eventTitle,
+                    date: eventDate,
+                    time: eventTime,
+                    location: eventLocation,
+                    description: eventDescription,
+                    person: eventPerson,
+                    createdAt: new Date().toISOString()
+                };
+                
+                // Guardar evento en Firebase
+                db.collection("events").add(event)
+                .then((docRef) => {
+                    console.log("Evento guardado con ID: ", docRef.id);
+                    // Limpiar formulario
+                    eventForm.reset();
+                    // Mostrar mensaje de éxito
+                    alert('¡Evento agendado correctamente en la base de datos compartida!');
+                })
+                .catch((error) => {
+                    console.error("Error agregando documento: ", error);
+                    alert('Error al guardar en la base de datos. Usando almacenamiento local.');
+                    // Fallback a localStorage
+                    event.id = Date.now();
+                    saveEventToLocalStorage(event);
+                });
+            }
+            
+            // Función para cargar eventos desde Firebase
+            function loadEventsFromFirebase() {
+                eventsList.innerHTML = '<p>Cargando eventos...</p>';
+                
+                db.collection("events").orderBy("date", "asc").orderBy("time", "asc")
+                .get()
+                .then((querySnapshot) => {
+                    eventsList.innerHTML = '';
+                    
+                    if (querySnapshot.empty) {
+                        eventsList.innerHTML = `
+                            <div class="empty-events">
+                                <i class="far fa-calendar-alt"></i>
+                                <p>No hay eventos programados aún.</p>
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    querySnapshot.forEach((doc) => {
+                        const event = doc.data();
+                        event.id = doc.id;
+                        displayEvent(event);
+                    });
+                })
+                .catch((error) => {
+                    console.log("Error getting documents: ", error);
+                    eventsList.innerHTML = '<p>Error cargando eventos. Intentando cargar desde almacenamiento local...</p>';
+                    loadEventsFromLocalStorage();
+                });
+            }
+            
+            // Función para manejar envío del formulario con localStorage
+            function handleLocalStorageSubmit() {
+                // Obtener valores del formulario
+                const eventType = document.getElementById('event-type').value;
+                const eventTitle = document.getElementById('event-title').value;
+                const eventDate = document.getElementById('event-date').value;
+                const eventTime = document.getElementById('event-time').value;
+                const eventLocation = document.getElementById('event-location').value;
+                const eventDescription = document.getElementById('event-description').value;
+                const eventPerson = document.getElementById('event-person').value;
+                
+                // Crear objeto de evento
+                const event = {
+                    id: Date.now(), // ID único basado en timestamp
+                    type: eventType,
+                    title: eventTitle,
+                    date: eventDate,
+                    time: eventTime,
+                    location: eventLocation,
+                    description: eventDescription,
+                    person: eventPerson,
+                    createdAt: new Date().toISOString()
+                };
+                
+                // Guardar evento
+                saveEventToLocalStorage(event);
+                
+                // Limpiar formulario
+                eventForm.reset();
+                
+                // Mostrar mensaje de éxito
+                alert('¡Evento agendado correctamente! (almacenamiento local)');
+            }
+            
+            // Función para guardar evento en localStorage
+            function saveEventToLocalStorage(event) {
+                let events = JSON.parse(localStorage.getItem('pdcEvents')) || [];
+                events.push(event);
+                localStorage.setItem('pdcEvents', JSON.stringify(events));
+                loadEventsFromLocalStorage();
+            }
+            
+            // Función para cargar eventos desde localStorage
+            function loadEventsFromLocalStorage() {
+                const events = JSON.parse(localStorage.getItem('pdcEvents')) || [];
+                eventsList.innerHTML = '';
+                
+                if (events.length === 0) {
+                    eventsList.innerHTML = `
+                        <div class="empty-events">
+                            <i class="far fa-calendar-alt"></i>
+                            <p>No hay eventos programados aún.</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // Ordenar eventos por fecha y hora
+                events.sort((a, b) => {
+                    const dateA = new Date(`${a.date}T${a.time}`);
+                    const dateB = new Date(`${b.date}T${b.time}`);
+                    return dateA - dateB;
+                });
+                
+                // Mostrar eventos
+                events.forEach(event => {
+                    displayEvent(event);
+                });
+            }
+            
+            // Función para mostrar evento
+            function displayEvent(event) {
+                const eventElement = document.createElement('div');
+                eventElement.classList.add('event');
+                
+                const eventDate = new Date(`${event.date}T${event.time}`);
+                const now = new Date();
+                const isPast = eventDate < now;
+                
+                const typeClass = event.type;
+                const typeText = getEventTypeText(event.type);
+                
+                eventElement.innerHTML = `
+                    <span class="event-type ${typeClass}">${typeText}</span>
+                    <h3>
+                        <span>${event.title} ${isPast ? '<span style="color:var(--color-rojo)">(Realizado)</span>' : ''}</span>
+                        <span class="event-date">${formatDate(event.date)} a las ${event.time}</span>
+                    </h3>
+                    <p><i class="fas fa-user"></i> <strong>Responsable:</strong> ${event.person}</p>
+                    ${event.location ? `<p><i class="fas fa-map-marker-alt"></i> <strong>Lugar:</strong> ${event.location}</p>` : ''}
+                    ${event.description ? `<p><i class="fas fa-align-left"></i> <strong>Descripción:</strong> ${event.description}</p>` : ''}
+                    <div class="event-actions">
+                        <button class="btn-delete" data-id="${event.id}"><i class="fas fa-trash"></i> Eliminar</button>
+                    </div>
+                `;
+                
+                eventsList.appendChild(eventElement);
+                
+                // Agregar event listener al botón de eliminar
+                const deleteBtn = eventElement.querySelector('.btn-delete');
+                deleteBtn.addEventListener('click', function() {
+                    if (db) {
+                        deleteEventFromFirebase(event.id);
+                    } else {
+                        deleteEventFromLocalStorage(event.id);
+                    }
+                });
+            }
+            
+            // Función para eliminar evento de Firebase
+            function deleteEventFromFirebase(id) {
+                if (confirm('¿Estás seguro de que quieres eliminar este evento?')) {
+                    db.collection("events").doc(id).delete().then(() => {
+                        console.log("Evento eliminado correctamente");
+                        loadEventsFromFirebase();
+                    }).catch((error) => {
+                        console.error("Error eliminando evento: ", error);
+                    });
+                }
+            }
+            
+            // Función para eliminar evento de localStorage
+            function deleteEventFromLocalStorage(id) {
+                if (confirm('¿Estás seguro de que quieres eliminar este evento?')) {
+                    let events = JSON.parse(localStorage.getItem('pdcEvents')) || [];
+                    events = events.filter(event => event.id !== id);
+                    localStorage.setItem('pdcEvents', JSON.stringify(events));
+                    loadEventsFromLocalStorage();
+                }
+            }
+            
+            // Función para obtener texto del tipo de evento
+            function getEventTypeText(type) {
+                const types = {
+                    'asistencia': 'Asistencia/Compromiso',
+                    'reunion': 'Reunión',
+                    'actividad': 'Actividad'
+                };
+                return types[type] || type;
+            }
+            
+            // Función para formatear fecha
+            function formatDate(dateString) {
+                const options = { year: 'numeric', month: 'long', day: 'numeric' };
+                return new Date(dateString).toLocaleDateString('es-ES', options);
+            }
+            
+            // Establecer fecha mínima como hoy
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('event-date').setAttribute('min', today);
+        });
+    </script>
+</body>
+</html>
